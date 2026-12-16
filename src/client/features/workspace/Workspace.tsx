@@ -1,7 +1,7 @@
 import { APP_SHORTCUTS } from '../../lib/shortcuts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { EditorView } from '@codemirror/view';
-import { ArrowLeft, Columns2, Download, Eye, FileCode, FileDown, FileText, FolderClosed, Hash, History, Link as LinkIcon, ListTree, MoreHorizontal, PanelRightClose, Pencil, Plus, Share2, Star, X, } from 'lucide-react';
+import { ArrowLeft, Columns2, Download, Eye, FileCode, FileDown, FileText, FolderClosed, Hash, History, Link as LinkIcon, ListTree, MoreHorizontal, PanelLeftClose, PanelRightClose, Pencil, Plus, Share2, Star, X, } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { api } from '../../lib/api';
 import { readingMinutes } from '@shared/markdown-utils';
@@ -478,7 +478,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
             </>)}
           {(<Tooltip label={t("common.outline")} combo={isMobile ? undefined : APP_SHORTCUTS.outline}>
               <IconButton label={t("common.outline")} size="sm" active={isMobile ? mobileOutlineOpen : outlineOpen} onClick={() => isMobile ? setMobileOutlineOpen((open) => !open) : toggleOutline()}>
-                {(isMobile ? mobileOutlineOpen : outlineOpen) ? <PanelRightClose size={14}/> : <ListTree size={14}/>}
+                {(isMobile ? mobileOutlineOpen : outlineOpen) ? (showPreview ? <PanelLeftClose size={14}/> : <PanelRightClose size={14}/>) : <ListTree size={14}/>}
               </IconButton>
             </Tooltip>)}
           {!isMobile && (<Tooltip label={t("workspace.share")}>
@@ -505,8 +505,8 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
         {showSplit && !isMobile && (<SplitResizer label={t("workspace.resize_editor_and_preview_panes")} containerRef={containerRef} ratio={1 - effectiveSplitRatio} onChange={(previewRatio) => setLayout({ splitRatio: 1 - previewRatio })} onReset={() => setLayout({ splitRatio: null })}/>)}
 
         {showPreview && (<div className={cn('flex min-h-0 min-w-0 overflow-hidden border-[var(--border-subtle)] bg-[var(--bg-editor)]', showSplit && (isMobile ? 'flex-1 border-t' : 'border-r'), layout === 'preview' && 'flex-1')} style={{ width: layout === 'split' && !isMobile ? previewWidth : '100%' }}>
+            {outlineVisible && (<Outline headings={headings} onSelect={jumpToHeading} scrollerRef={previewScrollerRef} className="pl-3 pr-0"/>)}
             <Preview key={note.id} content={content} noteId={note.id} noteTitle={note.title} onHeadings={setHeadings} scrollerRef={previewScrollerRef} onRendered={invalidateSyncAnchors} onInitialRender={restorePreviewReading} onScroll={savePreviewReading} className="min-w-0 flex-1"/>
-            {outlineVisible && (<Outline headings={headings} onSelect={jumpToHeading} scrollerRef={previewScrollerRef}/>)}
           </div>)}
         {!showPreview && outlineVisible && <Outline headings={headings} onSelect={jumpToHeading}/>}
       </div>
@@ -514,7 +514,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
       {backlinksOpen && paneActive && <BacklinksPanel noteId={note.id}/>}
 
       <Menu anchor={moreButtonRef} open={moreMenuOpen} onClose={() => setMoreMenuOpen(false)} items={grouped ? groupedItems : mobileItems} align="end" width={220}/>
-      {isMobile && (<Drawer open={mobileOutlineOpen} onClose={() => setMobileOutlineOpen(false)} side="right" width={320} title={t("common.outline")}>
+      {isMobile && (<Drawer open={mobileOutlineOpen} onClose={() => setMobileOutlineOpen(false)} side={showPreview ? "left" : "right"} width={320} title={t("common.outline")}>
           <Outline headings={headings} scrollerRef={previewScrollerRef} className="max-h-none w-full self-stretch py-3" onSelect={(heading) => {
                 jumpToHeading(heading);
                 setMobileOutlineOpen(false);
